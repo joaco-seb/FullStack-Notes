@@ -1,4 +1,7 @@
+require('dotenv').config()
 const express = require('express')
+const Note = require('./models/note')
+
 const app = express()
 const cors = require('cors')
 
@@ -6,7 +9,7 @@ app.use(express.json())
 app.use(cors())
 app.use(express.static('dist'))
 
-let notes = [
+/*let notes = [
     {
         id: 1,
         content: "HTML is easy",
@@ -22,17 +25,14 @@ let notes = [
         content: "GET and POST are the most important methods of HTTP protocol",
         important: true
     }
-    ]
+    ]*/
 
-app.get('/', (request, response) => {
-    response.send('<h1>Hello World!</h1>')
+app.get('/api/notes', (req, resp) => {
+    Note.find({})
+        .then(notes => {resp.json(notes)})
 })
 
-app.get('/api/notes', (request, response) => {
-    response.json(notes)
-})
-
-app.get('/api/notes/:id', (request, response) => {
+/*app.get('/api/notes/:id', (request, response) => {
     const id = Number(request.params.id)
     const note = notes.find(note => {
         console.log(note.id, typeof note.id, id, typeof id, note.id === id)
@@ -43,60 +43,63 @@ app.get('/api/notes/:id', (request, response) => {
     } else {
         response.status(404).end()
     }
+    //Esta funcion es sin mongo
+})*/
+
+app.get('/api/notes/:id', (request, response) => {
+    Note.findById(request.params.id).then(note => {
+        response.json(note)
+    })
 })
 
 app.delete('/api/notes/:id', (request, response) => {
-    const id = Number(request.params.id)
-    notes = notes.filter(note => note.id !== id)
-
-    response.status(204).end()
+    Note.findByIdAndDelete(request.params.id)
+        .then(() => {
+            response.status(204).end()
+        })
 })
-
-const generateId = () => {
-    const maxId = notes.length > 0
-        ? Math.max(...notes.map(n => n.id))
-        : 0
-    return maxId + 1
-}
 
 app.post('/api/notes', (request, response) => {
     const body = request.body
 
-    if (!body.content) {
-        return response.status(400).json({ 
-        error: 'content missing' 
-        })
+    if (body.content === undefined) {
+        return response.status(400).json({ error: 'content missing' })
     }
 
-    const note = {
+    const note = new Note({
         content: body.content,
-        important: Boolean(body.important) || false,
-        id: generateId(),
-    }
+        important: body.important || false,
+    })
 
-    notes = notes.concat(note)
-
-    response.json(note)
+    note
+        .save()
+        .then(savedNote => {
+            response.json(savedNote)
+    })
 })
 
 app.put('/api/notes/:id', (request, response) => {
-    const id = Number(request.params.id)
-    const body = request.body
+    const { content, important } = request.body
 
-    const updatedNote = {
-        id,
-        content: body.content,
-        important: body.important,
+    const note = {
+        content,
+        important,
     }
 
-    notes = notes.map(note =>
-        note.id !== id ? note : updatedNote
+    Note.findByIdAndUpdate(
+        request.params.id,
+        note,
+        {
+            new: true,
+            runValidators: true,
+        }
     )
-
-    response.json(updatedNote)
+    .then(updatedNote => {
+        response.json(updatedNote)
+    })
 })
 
-const PORT = process.env.PORT || 3001
+const PORT = process.env.PORT
 app.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`)
 })

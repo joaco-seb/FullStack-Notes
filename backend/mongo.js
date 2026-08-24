@@ -24,19 +24,19 @@ const Note = mongoose.model('Note', noteSchema)
 
 /*Models are fancy constructors compiled from Schema definitions. An instance of a model is called a document. Models are responsible for creating and reading documents from the underlying MongoDB database.*/
 const note = new Note({
-    content: 'HTML is easy',
+    content: 'Aprendiendo MongoDB',
     important: true,
 })
 
 /*Guardar el objeto en la base de datos ocurre con el método save, que se puede proporcionar con un controlador de eventos con el método then*/
 
-/*note
+note
     .save()
     .then(result => {
         console.log('note saved!')
         //El controlador de eventos cierra la conexión de la base de datos con el comando mongoose.connection.close(). Si la conexión no se cierra, el programa nunca terminará su ejecución.
         mongoose.connection.close()
-})*/
+})
 Note.find({}).then(result => {
     result.forEach(note => {
         console.log(note)

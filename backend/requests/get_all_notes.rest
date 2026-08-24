@@ -1,1 +1,14 @@
 GET http://localhost:3001/api/notes
+
+###
+GET http://localhost:3001/api/users
+
+###
+POST http://localhost:3001/api/users
+Content-Type: application/json
+
+{
+    "username": "Josita",
+    "name": "Joaquin",
+    "password": "123jjj123"
+}
